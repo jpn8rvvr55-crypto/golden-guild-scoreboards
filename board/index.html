@@ -36,6 +36,7 @@ $('#ctl').innerHTML=`<a class="btn gold lg" href="../boards/" aria-label="Back t
  <a class="btn lg" href="?id=${prev}" aria-label="Previous board">${I('left')}</a><a class="btn lg" href="?id=${next}" aria-label="Next board">${I('right')}</a>`;
 $('#bd').innerHTML=GG.boardHTML(d);
 const games=GG.gamesFor(d); GG.mount($('#bd'),games);
+if(d.kind==='master'){ (d.sectors||[]).forEach(x=>{const el=$(`.mt[data-sector="${x.id}"]`,$('#bd')); if(el) GG.live(el,GG.newGame(x.sport,x.seed));}); GG.wireMaster($('.board',$('#bd'))); }
 $('#trig').innerHTML=d.sports.map(s=>`<button class="btn" data-g="${s}" data-t="h">${I(s)}<span>Home ${s==='hockey'?'goal':'basket'}</span></button><button class="btn" data-g="${s}" data-t="a">${I(s)}<span>Away ${s==='hockey'?'goal':'basket'}</span></button>`).join('');
 d.sports.forEach(s=>{const host=$$('.gm',$('#bd')).find(x=>x.dataset.sport===s); GG.onScore(games[s],r=>GG.burst(host,{sport:s,team:r.team,pts:r.pts}));});
 $$('#trig .btn').forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.g; GG.score(games[s],b.dataset.t,s==='hockey'?1:(Math.random()<.4?3:2));}));

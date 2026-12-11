@@ -64,7 +64,12 @@
 
   /* ---------- boards: one per scoreboard on file ---------- */
   GG.BOARDS = [
-    { id: 'master', kind: 'master', name: 'Golden Guild', short: 'Golden Guild', tag: 'Master board', sports: ['hockey', 'basketball'], icon: 'star', theme: 'master', chips: ['Both Leagues', 'Launch together'], seeds: { hockey: {}, basketball: {} } },
+    { id: 'master', kind: 'master', name: 'Golden Guild', short: 'Golden Guild', tag: 'Master board', sports: ['hockey', 'basketball'], icon: 'star', theme: 'master', chips: ['Both Leagues', 'Launch together'], seeds: { hockey: {}, basketball: {} },
+      /* optional extra sport sectors: the herringbone center column renders only when this list is non-empty */
+      sectors: [
+        { id: 'bbl-2', sport: 'basketball', label: 'Basketball sector 2', seed: { hs: 44, as: 41, per: 2, clk: 512, fh: 2, fa: 3 } },
+        { id: 'hkl-2', sport: 'hockey', label: 'Hockey sector 2', seed: { hs: 1, as: 3, per: 2, clk: 388, shh: 16, sha: 23, ppT: 0 } }
+      ] },
     { id: 'gghl', kind: 'league', name: 'Golden Guild Hockey League', short: 'Hockey League', tag: 'League board', sports: ['hockey'], icon: 'hockey', theme: 'gghl', chips: ['Hockey'], seeds: { hockey: { hs: 3, as: 2, per: 3, clk: 441, shh: 28, sha: 24, ppT: 0 } } },
     { id: 'ggbl', kind: 'league', name: 'Golden Guild Basketball League', short: 'Basketball League', tag: 'League board', sports: ['basketball'], icon: 'basketball', theme: 'ggbl', chips: ['Basketball'], seeds: { basketball: { hs: 71, as: 68, per: 4, clk: 205, fh: 5, fa: 4 } } },
     { id: 'franchise', kind: 'company', name: 'Golden Guild Franchise Group', short: 'Franchise Group', tag: 'League operating company', sports: ['hockey', 'basketball'], icon: 'franchise', theme: 'franchise', chips: ['League night', 'Both Leagues'], seeds: { hockey: { hs: 1, as: 1, per: 2, clk: 1012, shh: 14, sha: 15, ppT: 41, ppTeam: 'a' }, basketball: { hs: 33, as: 36, per: 2, clk: 480, fh: 2, fa: 3 } } },

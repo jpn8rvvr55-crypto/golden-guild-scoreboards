@@ -142,7 +142,165 @@
     ${badgesFor(def, 'sm')}<span class="tk-nm">${def.short}</span>${def.sports.map(cg).join('<span class="sep">·</span>')}</a>`;
 
   /* full board */
+  /* master board: grouped by sport. Header = Basketball logo | GOLDEN GUILD | Hockey logo.
+     Left column = Basketball League, right column = Hockey League, optional collapsible
+     herringbone center column for extra sport sectors, solid snake separators between sports. */
+  const LEAGUE = { basketball: 'Basketball League', hockey: 'Hockey League' };
+  const compact = (s, label, sector) => {
+    const hk = s === 'hockey';
+    const stat = hk
+      ? `<div class="mt-stat"><span class="lbl">Shots</span><b data-f="shh"></b><div class="bar"><u data-bar="sh"></u></div><b data-f="sha"></b></div>`
+      : `<div class="mt-stat"><span class="lbl">Fouls</span><span class="dots" data-dots="fh"><i></i><i></i><i></i><i></i><i></i></span><span class="mid">H · A</span><span class="dots" data-dots="fa"><i></i><i></i><i></i><i></i><i></i></span></div>`;
+    const row = (t) => `<div class="mt-row ${t}"><i class="crest ${t}">${t === 'h' ? 'H' : 'A'}</i><b class="nm" data-f="${t}n"></b><em class="mt-sc" data-flip data-f="${t}s"></em></div>`;
+    return `<article class="mt bn${sector ? '' : ' gm'}" data-sport="${s}"${sector ? ` data-sector="${sector}"` : ''}>
+      <header class="mt-top"><span class="mt-k">${label}</span>${demo}${live}</header>
+      <div class="mt-main">
+        <div class="mt-teams">${row('h')}${row('a')}</div>
+        <div class="mt-mid"><span class="led per" data-f="per"></span><span class="led clk" data-f="clk"></span></div>
+      </div>
+      <footer class="mt-foot">${stat}${hk
+        ? `<span class="flag pp off" data-when="pp">Power play <i data-f="ppt"></i></span>`
+        : `<span class="flag ft off" data-when="ft">Free throws <i data-f="ftt"></i></span>`}</footer>
+    </article>`;
+  };
+  const upNext = (s, time) => `<div class="mt mt-next bn" data-sport="${s}"><span class="mt-k">Up next</span><b class="mt-vs">Home vs Away</b><span class="mt-next-end"><span class="chip">${time}</span>${demo}</span></div>`;
+  const snake = (cls) => `<div class="snake-sep ${cls}" aria-hidden="true"><svg preserveAspectRatio="none"><path class="snake-line"></path></svg></div>`;
+  GG.masterBoardHTML = (def) => {
+    const sectors = def.sectors || [];
+    const hasCenter = sectors.length > 0;
+    const col = (s, time) => `<section class="mb-col" data-sport="${s}" aria-label="${LEAGUE[s]}">
+        <h2 class="mb-lbl"><span>${LEAGUE[s]}</span><span class="chip">${s === 'hockey' ? 'Ice' : 'Court'}</span></h2>
+        <div class="mb-list">${compact(s, 'Live game')}${upNext(s, time)}</div>
+      </section>`;
+    const center = hasCenter ? `<section class="mb-center" id="mb-center" aria-label="Extra sport sectors">
+        <h2 class="mb-lbl mb-lbl-c"><span>Extra sectors</span></h2>
+        <div class="hb">${sectors.map((x) => compact(x.sport, x.label, x.id)).join('')}</div>
+      </section>` : '';
+    return `<section class="board mb" data-theme="${def.theme}" data-center="${hasCenter ? 'closed' : 'none'}">
+      <span class="bd-art" aria-hidden="true"></span>
+      <header class="mb-head">
+        <span class="mb-logo" data-sport="basketball">${badge('basketball', 'md')}</span>
+        <span class="mb-name"><b>${def.name}</b><em>${def.tag}</em><span class="mb-flags">${demo}${live}</span></span>
+        <span class="mb-logo" data-sport="hockey">${badge('hockey', 'md')}</span>
+      </header>
+      ${hasCenter ? `<div class="mb-tools"><button class="btn mb-toggle" id="mb-toggle" type="button" aria-expanded="false" aria-controls="mb-center">${icon('plus')}<span>Extra sectors</span></button></div>` : ''}
+      <div class="mb-body">
+        ${col('basketball', '7:00')}
+        ${snake('snake-a')}
+        ${center}
+        ${hasCenter ? snake('snake-b') : ''}
+        ${col('hockey', '9:00')}
+      </div>
+      <footer class="bd-foot"><span class="bd-chips">${def.chips.map((c) => `<span class="chip">${c}</span>`).join('')}</span><span class="sp-slot sm"><span class="sp-lbl">Sponsor slot</span></span></footer>
+    </section>`;
+  };
+  /* Draw the snake separators as single SVG paths routed through the gutters between sport sections. */
+  GG.drawSnakes = (board) => {
+    const body = $('.mb-body', board); if (!body) return;
+    const B = body.getBoundingClientRect();
+    const open = board.dataset.center === 'open';
+    const stacked = getComputedStyle(body).flexDirection === 'column';
+    const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left - B.left, r: r.right - B.left, t: r.top - B.top, b: r.bottom - B.top }; };
+    const vis = (e) => e.getClientRects().length > 0;
+    const tiles = (sel) => $$(sel, body).filter(vis).map((e) => Object.assign(box(e), { sport: e.dataset.sport }));
+    const r1 = (n) => n.toFixed(1);
+    const place = (sep, horiz, x, y, w, h) => {
+      Object.assign(sep.style, horiz
+        ? { left: '0px', right: '0px', top: y + 'px', width: 'auto', height: h + 'px', bottom: 'auto' }
+        : { left: x + 'px', right: 'auto', top: y + 'px', width: w + 'px', height: h + 'px', bottom: 'auto' });
+      const svg = $('svg', sep);
+      svg.setAttribute('viewBox', `0 0 ${Math.max(1, w || sep.clientWidth)} ${Math.max(1, h)}`);
+    };
+    const setD = (sep, d) => { $('path', sep).setAttribute('d', d); };
+    const smooth = (pts) => { // smooth S-bends between successive points (vertical flow)
+      let d = `M${r1(pts[0][0])},${r1(pts[0][1])}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        const my = (y0 + y1) / 2;
+        d += ` C${r1(x0)},${r1(my)} ${r1(x1)},${r1(my)} ${r1(x1)},${r1(y1)}`;
+      }
+      return d;
+    };
+    const seps = $$('.snake-sep', body);
+    seps.forEach((s) => { s.hidden = false; });
+    if (stacked) {
+      const secs = [$('.mb-col[data-sport=basketball]', body), open ? $('.mb-center', body) : null, $('.mb-col[data-sport=hockey]', body)].filter(Boolean).map(box);
+      seps.forEach((sep, i) => {
+        if (i >= secs.length - 1) { sep.hidden = true; return; }
+        const a = secs[i], b = secs[i + 1];
+        const gap = b.t - a.b, h = Math.max(20, gap - 8), y = a.b + (gap - h) / 2;
+        place(sep, true, 0, y, B.width, h);
+        const x0 = 8, x1 = B.width - 8, m = (x0 + x1) / 2, q = (x1 - x0) / 4, cy = h / 2, amp = Math.min(7, h / 2 - 4);
+        setD(sep, `M${x0},${cy} C${x0 + q * 0.6},${cy - amp} ${m - q * 0.6},${cy - amp} ${m},${cy} C${m + q * 0.6},${cy + amp} ${x1 - q * 0.6},${cy + amp} ${x1},${cy}`);
+      });
+      return;
+    }
+    const colB = box($('.mb-col[data-sport=basketball]', body)), colH = box($('.mb-col[data-sport=hockey]', body));
+    const top = 0, bot = B.height;
+    if (!open) {
+      const sep = seps[0];
+      const gl = colB.r, gr = colH.l, w = gr - gl;
+      place(sep, false, gl, top, w, bot - top);
+      const x = w / 2, h = bot - top, amp = Math.max(3, Math.min(8, w / 2 - 5));
+      setD(sep, `M${r1(x)},0 C${r1(x + amp)},${r1(h * 0.17)} ${r1(x + amp)},${r1(h * 0.33)} ${r1(x)},${r1(h * 0.5)} C${r1(x - amp)},${r1(h * 0.67)} ${r1(x - amp)},${r1(h * 0.83)} ${r1(x)},${r1(h)}`);
+      return;
+    }
+    /* open: one snake each side of the herringbone center column. Each snake is routed so every
+       basketball tile stays on its left and every hockey tile on its right, following the staggered tile edges. */
+    const cen = box($('.mb-center', body));
+    const ct = tiles('.mb-center .mt');
+    const bbT = tiles('.mb-col[data-sport=basketball] .mt');
+    const hkT = tiles('.mb-col[data-sport=hockey] .mt');
+    const PAD = 5;
+    const routeSide = (sep, gl, gr, leftAll, rightAll) => {
+      const w = Math.max(8, gr - gl);
+      place(sep, false, gl, top, w, bot - top);
+      const h = bot - top;
+      const clamp = (x) => Math.max(PAD, Math.min(w - PAD, x - gl));
+      const base = clamp((gl + gr) / 2);
+      const pts = [[base, 0]];
+      const N = 60;
+      for (let k = 1; k < N; k++) {
+        const y = (h * k) / N;
+        const L = leftAll.filter((t) => y >= t.t - 4 && y <= t.b + 4);
+        const R = rightAll.filter((t) => y >= t.t - 4 && y <= t.b + 4);
+        const le = L.length ? Math.max(...L.map((t) => t.r)) : gl;
+        const re = R.length ? Math.min(...R.map((t) => t.l)) : gr;
+        pts.push([clamp((le + re) / 2), y]);
+      }
+      pts.push([base, h]);
+      setD(sep, smooth(pts));
+    };
+    // left snake: basketball column tiles on the left; center tiles on the right (a basketball center tile is still right of this snake)
+    routeSide(seps[0], colB.r, cen.l, bbT, ct);
+    // right snake: center tiles on the left; hockey column tiles on the right
+    routeSide(seps[1], cen.r, colH.l, ct, hkT);
+  };
+
+  /* center column toggle (tap only) */
+  GG.wireMaster = (board) => {
+    if (!board.classList.contains('mb')) return;
+    const btn = $('#mb-toggle', board);
+    const set = (open) => {
+      board.dataset.center = open ? 'open' : 'closed';
+      if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.innerHTML = `${icon(open ? 'dash' : 'plus')}<span>${open ? 'Hide extra sectors' : 'Extra sectors'}</span>`; }
+      requestAnimationFrame(() => GG.drawSnakes(board));
+    };
+    if (btn) {
+      const wantOpen = GG.qs.get('center') === 'open';
+      set(wantOpen);
+      btn.addEventListener('click', () => set(board.dataset.center !== 'open'));
+    }
+    const redraw = () => GG.drawSnakes(board);
+    redraw();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+    window.addEventListener('resize', redraw);
+    if ('ResizeObserver' in window) new ResizeObserver(redraw).observe(board);
+    setTimeout(redraw, 400);
+  };
+
   GG.boardHTML = (def) => {
+    if (def.kind === 'master') return GG.masterBoardHTML(def);
     const n = def.sports.length;
     return `<section class="board" data-theme="${def.theme}" data-n="${n}">
       <span class="bd-art" aria-hidden="true"></span>
