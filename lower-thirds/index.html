@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Lower thirds</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="sec-h" style="margin-top:6px"><span class="step">Templates</span><h2>Lower thirds</h2></div>
+<div class="pairs" id="lt"></div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("lower");
+
+GG.LOWERS.forEach(l=>GG.motionCard(GG.$('#lt'),{title:GG.sportLabel(l.sport)+' · '+l.name,sport:l.sport,scene:'lower',args:[l.sport,l.id],kind:'4.7 s'}));
+
+</script>
+</body>
+</html>

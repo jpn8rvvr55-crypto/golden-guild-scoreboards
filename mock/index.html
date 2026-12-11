@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Game-day layout mock</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="sec-h" style="margin-top:6px"><span class="step">Layout mock</span><h2>Game-day homepage</h2><span class="chip demo">Demo</span></div>
+<div class="mock" id="mock">
+  <div class="mock-bar" id="mbar"></div>
+  <div class="mock-tick"><div class="tk-wrap" style="border:0;border-radius:0"><div class="tk-row" id="mtick"></div></div></div>
+  <div class="mock-hero"><div class="mh-l" id="mhl"></div><div class="lead-row" id="mcta"></div></div>
+  <div class="mock-now" id="mha"></div>
+  <div class="mock-row" id="mrow"></div>
+  <nav class="mock-tabs" id="mtabs"></nav>
+</div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("mock");
+
+const $=GG.$, I=GG.icon;
+$('#mbar').innerHTML=GG.badgePair('sm')+'<b style="font:800 30px var(--disp);text-transform:uppercase;color:var(--gold);letter-spacing:.04em">Golden Guild</b><div class="mock-nav"><a class="on" href="#">Live</a><a href="#">Schedule</a><a href="#">Teams</a><a href="#">Fans</a></div>';
+const row=$('#mtick'); const items=GG.BOARDS.map(d=>GG.tickItem(d,'../board/?id='+d.id)).join('');
+row.innerHTML=items+items.replace(/class="tk-item/g,'aria-hidden="true" tabindex="-1" class="tk-item');
+const all={}; 
+const lists=[...row.querySelectorAll('.tk-item')];
+GG.BOARDS.forEach((d,i)=>{const gs=GG.gamesFor(d); [lists[i],lists[i+GG.BOARDS.length]].forEach(el=>GG.mount(el,gs));});
+$('#mhl').innerHTML=`<h1>Game night<span>Live now</span></h1><span class="chip demo">Demo · Game night</span>`;
+$('#mcta').innerHTML=`<a class="btn gold lg" href="../board/?id=master">${I('board')}<span>Open board</span></a><a class="btn lg" href="../ticker/">${I('ticker')}<span>All scores</span></a>`;
+const mg={hockey:GG.newGame('hockey'),basketball:GG.newGame('basketball')};
+$('#mha').innerHTML=GG.styleHTML('jumbo','hockey')+GG.styleHTML('jumbo','basketball');
+GG.mount($('#mha'),mg);
+$('#mrow').innerHTML=`
+ <div class="mk"><h3>Up next</h3><div class="mk-bars">${['Home vs Away','Home vs Away'].map((t,i)=>`<div class="mk-bar">${I(i?'basketball':'hockey')}<span style="flex:1">${t}</span><span class="chip">${i?'9:00':'7:00'}</span></div>`).join('')}</div></div>
+ <div class="mk"><h3>Standings</h3><div class="mk-bars">${[['Home',.9],['Away',.7],['City A',.5],['City B',.35]].map(r=>`<div class="mk-bar"><span>${r[0]}</span><u style="width:${r[1]*100}%"></u></div>`).join('')}</div></div>
+ <div class="mk"><h3>Quick links</h3><div class="mk-tiles">${[['star','Fan pass'],['mall','Venues'],['spark','Replays'],['clock','Schedule']].map(t=>`<a class="mk-t" href="#">${I(t[0])}${t[1]}</a>`).join('')}</div></div>
+ <div class="mk"><h3>Partners</h3><span class="sp-slot sm" style="min-height:76px;justify-content:center"><span class="sp-lbl">Sponsor slot</span></span><span class="sp-slot sm" style="min-height:76px;justify-content:center"><span class="sp-lbl">Sponsor slot</span></span></div>`;
+$('#mtabs').innerHTML=[['home','Live'],['clock','Schedule'],['star','Fans'],['mall','Venues']].map((t,i)=>`<a class="${i?'':'on'}" href="#">${I(t[0])}<span>${t[1]}</span></a>`).join('');
+
+</script>
+</body>
+</html>

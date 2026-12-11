@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Scoreboard production package</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="./assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="./assets/css/fonts.css">
+<link rel="stylesheet" href="./assets/css/gg.css">
+</head>
+<body data-root="./" class="">
+<main class="wrap" id="main">
+
+<section class="hero sec" id="hook" style="margin-top:8px">
+  <div class="stage idle" id="sizzle" data-sport="hockey"><button class="poster" aria-label="Play the sizzle preview"></button></div>
+  <div class="hero-tx">
+    <span class="step">1 · Hook</span>
+    <h1>Game night<span>Broadcast grade</span></h1>
+    <div class="counts" id="counts"></div>
+    <div class="hero-cta">
+      <button class="btn gold lg" id="sz-play"></button>
+      <a class="btn lg" href="mock/"></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="connect">
+  <div class="sec-h"><span class="step">2 · Connect</span><h2>Two Leagues. Equal billing.</h2></div>
+  <div class="both" id="both"></div>
+  <div style="margin-top:14px" id="master-banner"></div>
+</section>
+
+<section class="sec" id="discover">
+  <div class="sec-h"><span class="step">3 · Discover</span><h2>The package</h2></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="sec" id="prove">
+  <div class="sec-h"><span class="step">5 · Prove</span><h2>Every board, live</h2></div>
+  <div class="cb-list" id="proof"></div>
+</section>
+
+<section class="sec" id="close">
+  <div class="close-band">
+    <h2>See it on the game-day page</h2>
+    <a class="btn gold lg" id="cta-mock" href="mock/"></a>
+  </div>
+</section>
+
+</main>
+<script src="./assets/js/core.js"></script>
+<script src="./assets/js/banners.js"></script>
+<script src="./assets/js/scenes.js"></script>
+<script>
+GG.nav("home");
+
+const $=GG.$, I=GG.icon;
+const counts=[[GG.BOARDS.length,'Scoreboards'],[3,'Display types'],[GG.STYLES.length,'Styles'],[4,'Intros & outros'],[GG.OPENERS.length*2,'Openers'],[GG.LOWERS.length,'Lower thirds'],[GG.TRANS.length*2,'Transitions']];
+$('#counts').innerHTML=counts.map(c=>`<span class="cnt"><b>${c[0]}</b><i>${c[1]}</i></span>`).join('');
+$('#sz-play').innerHTML=I('play')+'<span>Play sizzle</span>';
+$('a.btn.lg').innerHTML=I('mock')+'<span>Layout mock</span>';
+$('#cta-mock').innerHTML=I('mock')+'<span>Open the mock</span>';
+const st=$('#sizzle'); $('.poster',st).innerHTML=I('play');
+const run=()=>{ st._tok=(st._tok||0)+1; const t=st._tok; st.classList.remove('idle'); st.classList.toggle('rm',GG.reduced); const po=$('.poster',st); if(po)po.remove();
+  $('#sz-play').innerHTML=I('replay')+'<span>Replay</span>'; GG.scenes.sizzle(st,t); };
+$('#sz-play').addEventListener('click',run); st.addEventListener('click',run);
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.disconnect();setTimeout(run,400);}}),{threshold:.5});io.observe(st);}
+$('#both').innerHTML=['hockey','basketball'].map(s=>`<a class="tile" href="intros/"><div class="tn">${GG.badge(s,'md')}<span class="chip demo">Demo</span></div><b>${GG.sportLabel(s)}</b></a>`).join('');
+const m=GG.BOARDS[0]; $('#master-banner').innerHTML=GG.companyBanner(m,'board/?id=master');
+const g0=GG.gamesFor(m); GG.mount($('#master-banner'),g0);
+const T=[['mock','mock/','Layout mock','1'],['intro','intros/','Intros & outros','4 + 8'],['lower','lower-thirds/','Lower thirds',GG.LOWERS.length],['swap','transitions/','Transitions',GG.TRANS.length*2],['banner','banners/','Banners',GG.BOARDS.length+' + '+GG.STYLES.length],['ticker','ticker/','Ticker','3 modes'],['board','boards/','Boards',GG.BOARDS.length]];
+$('#tiles').innerHTML=T.map(t=>`<a class="tile" href="${t[1]}"><div class="tn">${I(t[0])}<span class="chip">${t[3]}</span></div><b>${t[2]}</b></a>`).join('');
+const prove=$('#proof');
+GG.BOARDS.slice(1,5).forEach(d=>{const w=document.createElement('div');w.innerHTML=GG.companyBanner(d,'board/?id='+d.id);const el=w.firstElementChild;prove.append(el);GG.mount(el,GG.gamesFor(d));});
+
+</script>
+</body>
+</html>

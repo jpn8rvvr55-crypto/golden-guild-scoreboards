@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Board display</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="board-page">
+  <div class="ctl" id="ctl"></div>
+  <div id="bd"></div>
+  <div class="ctl" style="margin-top:16px" id="trig"></div>
+</div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("board");
+
+const $=GG.$,$$=GG.$$,I=GG.icon;
+const ids=GG.BOARDS.map(b=>b.id); let id=GG.qs.get('id'); if(!ids.includes(id)) id='master';
+const i=ids.indexOf(id), d=GG.board(id), prev=ids[(i+ids.length-1)%ids.length], next=ids[(i+1)%ids.length];
+document.title='Golden Guild · '+d.short+' board';
+$('#ctl').innerHTML=`<a class="btn gold lg" href="../boards/" aria-label="Back to boards">${I('back')}<span>Back</span></a>
+ <span class="bt-name">${d.short}</span><span class="grow"></span>
+ <button class="btn lg" id="intro">${I('intro')}<span>Intro</span></button>
+ <a class="btn lg" href="?id=${prev}" aria-label="Previous board">${I('left')}</a><a class="btn lg" href="?id=${next}" aria-label="Next board">${I('right')}</a>`;
+$('#bd').innerHTML=GG.boardHTML(d);
+const games=GG.gamesFor(d); GG.mount($('#bd'),games);
+$('#trig').innerHTML=d.sports.map(s=>`<button class="btn" data-g="${s}" data-t="h">${I(s)}<span>Home ${s==='hockey'?'goal':'basket'}</span></button><button class="btn" data-g="${s}" data-t="a">${I(s)}<span>Away ${s==='hockey'?'goal':'basket'}</span></button>`).join('');
+d.sports.forEach(s=>{const host=$$('.gm',$('#bd')).find(x=>x.dataset.sport===s); GG.onScore(games[s],r=>GG.burst(host,{sport:s,team:r.team,pts:r.pts}));});
+$$('#trig .btn').forEach(b=>b.addEventListener('click',()=>{const s=b.dataset.g; GG.score(games[s],b.dataset.t,s==='hockey'?1:(Math.random()<.4?3:2));}));
+GG.sports=d.sports;
+$('#intro').addEventListener('click',async()=>{
+  const ov=document.createElement('div'); ov.className='overlay-stage';
+  ov.innerHTML=`<button class="btn lg close" aria-label="Close">${I('close')}</button><div class="stage" data-sport="${d.sports[0]}"></div>`;
+  document.body.append(ov); const st=$('.stage',ov); let open=true;
+  $('.close',ov).addEventListener('click',()=>{open=false;ov.remove();}); 
+  for(const s of d.sports){ if(!open)break; st.dataset.sport=s; await GG.run(st,GG.scenes.intro,s); if(open) await GG.sleep(700);} 
+  if(open && d.sports.length>1){} 
+});
+
+</script>
+</body>
+</html>

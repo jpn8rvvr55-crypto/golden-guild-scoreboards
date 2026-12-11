@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Banners</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="bar-ctl" style="margin-top:6px">
+  <div class="seg" id="tabs"><button class="sg on" data-t="co"></button><button class="sg" data-t="st"></button></div>
+</div>
+<section id="co"><div class="cb-list" id="colist"></div></section>
+<section id="st" hidden>
+  <div class="bar-ctl">
+    <div class="seg" id="sw"></div>
+    <div class="seg" id="sp"></div>
+  </div>
+  <div class="stack" id="stylist"></div>
+</section>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("banner");
+
+const $=GG.$,$$=GG.$$,I=GG.icon;
+$('[data-t=co]').innerHTML=I('board')+'<span>Company banners · '+GG.BOARDS.length+'</span>';
+$('[data-t=st]').innerHTML=I('banner')+'<span>Styles · '+GG.STYLES.length+'</span>';
+GG.BOARDS.forEach(d=>{const w=document.createElement('div');w.innerHTML=GG.companyBanner(d,'../board/?id='+d.id);const el=w.firstElementChild;$('#colist').append(el);GG.mount(el,GG.gamesFor(d));});
+const games={hockey:GG.newGame('hockey'),basketball:GG.newGame('basketball')};
+let sport='both',style='all';
+$('#sw').innerHTML='<button class="sg on" data-s="all">All</button>'+GG.STYLES.map(s=>`<button class="sg" data-s="${s.id}">${s.name}</button>`).join('');
+$('#sp').innerHTML=['both','hockey','basketball'].map(x=>`<button class="sg${x==='both'?' on':''}" data-p="${x}">${x==='both'?'Both':GG.sportLabel(x)}</button>`).join('');
+function build(){
+  const L=$('#stylist'); L.innerHTML='';
+  GG.STYLES.forEach((s,i)=>{
+    if(style!=='all'&&style!==s.id) return;
+    const sports = s.both?['x']:(sport==='both'?['hockey','basketball']:[sport]);
+    const card=document.createElement('article'); card.className='style-card';
+    card.innerHTML=`<div class="sc-h"><span class="sc-n">${i+1}</span><span class="sc-t">${s.name}</span><span class="sc-k">${s.note}</span><button class="btn expand" aria-label="Expand ${s.name}">${I('expand')}</button></div><div class="sc-body"><div class="sc-pair ${s.id==='mobile'?'phones':''}"></div></div>`;
+    L.append(card);
+    const pair=$('.sc-pair',card); pair.classList.add(s.id==='jumbo'||s.id==='mobile'?'two':'one');
+    sports.forEach(sp=>{const h=document.createElement('div');pair.append(h);GG.mountStyle(h,s.id,sp,games);});
+    if(s.id==='takeover'){
+      const tr=document.createElement('div');tr.className='trig';
+      tr.innerHTML=['hockey','basketball'].filter(x=>sport==='both'||sport===x).map(x=>`<button class="btn" data-g="${x}" data-t="h">${I(x)}<span>Home ${x==='hockey'?'goal':'basket'}</span></button><button class="btn" data-g="${x}" data-t="a">${I(x)}<span>Away ${x==='hockey'?'goal':'basket'}</span></button>`).join('');
+      card.append(tr);
+      $$('.btn',tr).forEach(b=>b.addEventListener('click',()=>GG.score(games[b.dataset.g],b.dataset.t,b.dataset.g==='hockey'?1:(Math.random()<.4?3:2))));
+    }
+    const open=()=>{ const body=document.createElement('div'); 
+      const sh=GG.sheet(`<div class="sc-t">${s.name}</div><div class="spec"><span class="chip demo">Demo</span><span class="chip">${s.note}</span></div><div id="big" class="sc-pair"></div>`);
+      const big=$('#big',sh.el); big.classList.add(s.id==='jumbo'||s.id==='mobile'?'two':'one'); sports.forEach(sp=>{const h=document.createElement('div');big.append(h);GG.mountStyle(h,s.id,sp,games);});
+    };
+    GG.press($('.sc-body',card),()=>{ if(s.id==='marquee')return; open(); });
+    $('.expand',card).addEventListener('click',open);
+  });
+}
+build();
+$('#sw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;style=b.dataset.s;$$('#sw .sg').forEach(x=>x.classList.toggle('on',x===b));build();});
+$('#sp').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;sport=b.dataset.p;$$('#sp .sg').forEach(x=>x.classList.toggle('on',x===b));build();});
+function tab(t){ $('#co').hidden=t!=='co'; $('#st').hidden=t!=='st'; $$('#tabs .sg').forEach(x=>x.classList.toggle('on',x.dataset.t===t)); history.replaceState(null,'', t==='st'?'#styles':'#'); }
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]'); if(b) tab(b.dataset.t);});
+if(location.hash==='#styles') tab('st');
+
+</script>
+</body>
+</html>

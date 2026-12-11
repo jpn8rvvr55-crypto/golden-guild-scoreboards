@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Ticker</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="bar-ctl" style="margin-top:6px"><div class="seg" id="mode"><button class="sg on" data-m="all"></button><button class="sg" data-m="scroll"></button><button class="sg" data-m="page"></button><button class="sg" data-m="wall"></button></div><button class="btn" id="pp"></button></div>
+<div id="view"></div>
+<div class="sec-h" style="margin-top:30px"><h2>Mobile ticker</h2><span class="chip demo">Demo</span></div>
+<div class="sc-pair phones" id="mob"></div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("ticker");
+const $=GG.$,$$=GG.$$,I=GG.icon;
+$('[data-m=all]').innerHTML=I('board')+'<span>All</span>';
+$('[data-m=scroll]').innerHTML=I('ticker')+'<span>Scroll</span>';
+$('[data-m=page]').innerHTML=I('swap')+'<span>Paged</span>';
+$('[data-m=wall]').innerHTML=I('board')+'<span>Wall</span>';
+let mode='all', paused=false, timer=null;
+const href=d=>'../board/?id='+d.id;
+const head=(t,ic)=>`<div class="grp-h" style="margin:22px 0 12px">${I(ic)}<h3>${t}</h3><span class="chip demo">Demo</span></div>`;
+function render(){
+  clearInterval(timer);
+  const V=$('#view'); V.innerHTML='';
+  $('#pp').innerHTML=I(paused?'play':'pause')+'<span>'+(paused?'Play':'Pause')+'</span>';
+  const gs={}; GG.BOARDS.forEach(d=>gs[d.id]=GG.gamesFor(d));
+  const want=m=>mode==='all'||mode===m;
+  if(want('scroll')){
+    const sec=document.createElement('section');
+    const items=GG.BOARDS.map(d=>GG.tickItem(d,href(d))).join('');
+    sec.innerHTML=head('Scrolling ticker','ticker')+`<div class="tk-wrap"><div class="tk-row">${items}${items.replace(/class="tk-item/g,'aria-hidden="true" tabindex="-1" class="tk-item')}</div></div>`;
+    V.append(sec);
+    const els=$$('.tk-item',sec); GG.BOARDS.forEach((d,i)=>{[els[i],els[i+GG.BOARDS.length]].forEach(e=>GG.mount(e,gs[d.id]));});
+    $('.tk-row',sec).style.animationPlayState=paused?'paused':'running';
+  }
+  if(want('page')){
+    const sec=document.createElement('section'); let i=0;
+    sec.innerHTML=head('Paged ticker','swap')+`<div class="tk-page"><button class="btn lg" id="pv" aria-label="Previous">${I('left')}</button><div class="tk-view" id="tv"></div><button class="btn lg" id="nx" aria-label="Next">${I('right')}</button></div><div class="tk-dots" id="td"></div>`;
+    V.append(sec);
+    const show=(n,dir)=>{ i=(n+GG.BOARDS.length)%GG.BOARDS.length; const d=GG.BOARDS[i]; const tv=$('#tv');
+      tv.innerHTML=GG.tickItem(d,href(d)); const el=$('.tk-item',tv); GG.mount(el,gs[d.id]);
+      GG.anim(el,[{transform:`translateX(${dir*40}px)`,opacity:0},{transform:'none',opacity:1}],{duration:GG.reduced?1:450});
+      $$('#td button').forEach((b,k)=>b.classList.toggle('on',k===i)); };
+    $('#td').innerHTML=GG.BOARDS.map((d,k)=>`<button aria-label="${d.short}" data-k="${k}"><i></i></button>`).join('');
+    $('#td').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.k,1);});
+    $('#pv').addEventListener('click',()=>show(i-1,-1)); $('#nx').addEventListener('click',()=>show(i+1,1));
+    show(0,1);
+    if(!paused&&!GG.reduced) timer=setInterval(()=>show(i+1,1),3500);
+  }
+  if(want('wall')){
+    const sec=document.createElement('section');
+    sec.innerHTML=head('Ticker wall','board')+`<div class="tk-wall">${GG.BOARDS.map(d=>GG.tickItem(d,href(d))).join('')}</div>`;
+    V.append(sec);
+    $$('.tk-item',sec).forEach((e,i)=>GG.mount(e,gs[GG.BOARDS[i].id]));
+  }
+}
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;$$('#mode .sg').forEach(x=>x.classList.toggle('on',x===b));render();});
+$('#pp').addEventListener('click',()=>{paused=!paused;render();});
+render();
+const mg={hockey:GG.newGame('hockey'),basketball:GG.newGame('basketball')};
+['hockey','basketball'].forEach(s=>{const h=document.createElement('div');h.innerHTML=GG.styleHTML('mobile',s);$('#mob').append(h);GG.mount(h,mg);});
+</script>
+</body>
+</html>

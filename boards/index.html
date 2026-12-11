@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Boards</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="sec-h" style="margin-top:6px"><span class="step">Boards</span><h2>Full-board displays</h2></div>
+<div class="tiles" id="bt"></div>
+<div class="sec-h" style="margin-top:34px"><h2>Coverage</h2></div>
+<div class="grp-h" style="margin-top:0"><h3>Included</h3></div>
+<div class="cover" id="in"></div>
+<div class="grp-h"><h3>Left out</h3></div>
+<div class="cover" id="ex"></div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("board");
+
+const $=GG.$,I=GG.icon;
+GG.BOARDS.forEach(d=>{
+  const a=document.createElement('a'); a.className='tile'; a.dataset.theme=d.theme; a.href='../board/?id='+d.id;
+  a.style.cssText='background:var(--bg);border-color:var(--acc)';
+  a.innerHTML=`<span class="cb-art"></span><div class="tn" style="position:relative">${d.kind==='master'?GG.badgePair('sm'):d.kind==='league'?GG.badge(d.sports[0],'md'):'<span class="ico-b">'+I(d.icon)+'</span>'}<span class="chip demo">Demo</span></div><b style="position:relative">${d.short}</b><em style="position:relative;font-style:normal;color:var(--acc);font-weight:600;font-size:18px">${d.tag}</em><span class="cb-live" style="position:relative">${d.sports.map(s=>`<span class="gm cbg" data-sport="${s}"><i class="si ${s}">${I(s)}</i><span class="cs"><em class="sc" data-flip data-f="hs"></em><u>–</u><em class="sc" data-flip data-f="as"></em></span></span>`).join('')}</span><span class="btn gold" style="position:relative;align-self:flex-start">${I('board')}<span>Open board</span></span>`;
+  $('#bt').append(a); GG.mount(a,GG.gamesFor(d));
+});
+const IN=[['star','Golden Guild','Master board'],['hockey','Hockey League','League'],['basketball','Basketball League','League'],['franchise','Franchise Group','League operating company'],['modular','Modular arena · Ice','Venue template'],['court','Modular arena · Court','Venue template'],['mall','Tier 2 mall retrofit','Venue template'],['casino','Casino retrofit','Venue template'],['leased','Leased arena','Venue template'],['owned','Owned arena','Venue template']];
+$('#in').innerHTML=IN.map(r=>`<div class="cv in">${I(r[0])}<span>${r[1]}<small>${r[2]}</small></span></div>`).join('');
+const EX=[['Holdings','No games'],['Technologies Group','No games'],['Guild Master CRM','Software'],['Evolv ISO company','No games'],['Apparel company','No games'],['League events company','No board on file'],['Other companies','Placeholder'],['Legal and IP entities','No games']];
+$('#ex').innerHTML=EX.map(r=>`<div class="cv ex">${I('dash')}<span>${r[0]}<small>${r[1]}</small></span></div>`).join('');
+
+</script>
+</body>
+</html>

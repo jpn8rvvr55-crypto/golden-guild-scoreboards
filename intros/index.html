@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Intros, outros and openers</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="sec-h" style="margin-top:6px"><span class="step">1 · Hook</span><h2>Intros</h2></div>
+<div class="pairs" id="intros"></div>
+<div class="sec-h" style="margin-top:34px"><span class="step">7 · Close</span><h2>Outros</h2></div>
+<div class="pairs" id="outros"></div>
+<div class="sec-h" style="margin-top:34px"><span class="step">Openers</span><h2>Segment openers</h2></div>
+<div id="openers"></div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("intro");
+
+const $=GG.$;
+['hockey','basketball'].forEach(s=>{
+  GG.motionCard($('#intros'),{title:GG.sportLabel(s)+' intro',sport:s,scene:'intro',args:[s],kind:'4 s'});
+});
+['hockey','basketball'].forEach(s=>{
+  GG.motionCard($('#outros'),{title:GG.sportLabel(s)+' outro',sport:s,scene:'outro',args:[s],kind:'3 s'});
+});
+GG.OPENERS.forEach(o=>{
+  const h=document.createElement('div');h.className='grp-h';h.innerHTML=`<h3>${o.name}</h3>`;$('#openers').append(h);
+  const g=document.createElement('div');g.className='pairs';$('#openers').append(g);
+  ['hockey','basketball'].forEach(s=>GG.motionCard(g,{title:GG.sportLabel(s)+' · '+o.name,sport:s,scene:'opener',args:[s,o.id],kind:'2.6 s'}));
+});
+
+</script>
+</body>
+</html>

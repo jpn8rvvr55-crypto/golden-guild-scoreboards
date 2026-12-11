@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Golden Guild · Score transitions</title>
+<meta name="theme-color" content="#001D42">
+<meta name="description" content="Golden Guild scoreboard production package: demo banners, tickers, boards and motion.">
+<link rel="icon" href="../assets/brand/GGHL-hockey-logo-FINAL-approved-2026-12-10.jpg">
+<link rel="stylesheet" href="../assets/css/fonts.css">
+<link rel="stylesheet" href="../assets/css/gg.css">
+</head>
+<body data-root="../" class="">
+<main class="wrap" id="main">
+
+<div class="sec-h" style="margin-top:6px"><span class="step">Transitions</span><h2>Score transitions</h2></div>
+<div id="tr"></div>
+
+</main>
+<script src="../assets/js/core.js"></script>
+<script src="../assets/js/banners.js"></script>
+<script src="../assets/js/scenes.js"></script>
+<script>
+GG.nav("swap");
+
+GG.TRANS.forEach(t=>{
+  const h=document.createElement('div');h.className='grp-h';h.innerHTML='<h3>'+t.name+'</h3>';GG.$('#tr').append(h);
+  const g=document.createElement('div');g.className='pairs';GG.$('#tr').append(g);
+  ['hockey','basketball'].forEach(s=>GG.motionCard(g,{title:GG.sportLabel(s)+' · '+t.name,sport:s,scene:'trans',args:[s,t.id],kind:'2.5 s'}));
+});
+
+</script>
+</body>
+</html>
