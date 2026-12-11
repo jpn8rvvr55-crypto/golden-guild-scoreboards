@@ -15,11 +15,6 @@
 
 <div class="sec-h" style="margin-top:6px"><span class="step">Boards</span><h2>Full-board displays</h2></div>
 <div class="tiles" id="bt"></div>
-<div class="sec-h" style="margin-top:34px"><h2>Coverage</h2></div>
-<div class="grp-h" style="margin-top:0"><h3>Included</h3></div>
-<div class="cover" id="in"></div>
-<div class="grp-h"><h3>Left out</h3></div>
-<div class="cover" id="ex"></div>
 
 </main>
 <script src="../assets/js/core.js"></script>
@@ -35,10 +30,6 @@ GG.BOARDS.forEach(d=>{
   a.innerHTML=`<span class="cb-art"></span><div class="tn" style="position:relative">${d.kind==='master'?GG.badgePair('sm'):d.kind==='league'?GG.badge(d.sports[0],'md'):'<span class="ico-b">'+I(d.icon)+'</span>'}<span class="chip demo">Demo</span></div><b style="position:relative">${d.short}</b><em style="position:relative;font-style:normal;color:var(--acc);font-weight:600;font-size:18px">${d.tag}</em><span class="cb-live" style="position:relative">${d.sports.map(s=>`<span class="gm cbg" data-sport="${s}"><i class="si ${s}">${I(s)}</i><span class="cs"><em class="sc" data-flip data-f="hs"></em><u>–</u><em class="sc" data-flip data-f="as"></em></span></span>`).join('')}</span><span class="btn gold" style="position:relative;align-self:flex-start">${I('board')}<span>Open board</span></span>`;
   $('#bt').append(a); GG.mount(a,GG.gamesFor(d));
 });
-const IN=[['star','Golden Guild','Master board'],['hockey','Hockey League','League'],['basketball','Basketball League','League'],['franchise','Franchise Group','League operating company'],['modular','Modular arena · Ice','Venue template'],['court','Modular arena · Court','Venue template'],['mall','Tier 2 mall retrofit','Venue template'],['casino','Casino retrofit','Venue template'],['leased','Leased arena','Venue template'],['owned','Owned arena','Venue template']];
-$('#in').innerHTML=IN.map(r=>`<div class="cv in">${I(r[0])}<span>${r[1]}<small>${r[2]}</small></span></div>`).join('');
-const EX=[['Holdings','No games'],['Technologies Group','No games'],['Guild Master CRM','Software'],['Evolv ISO company','No games'],['Apparel company','No games'],['League events company','No board on file'],['Other companies','Placeholder'],['Legal and IP entities','No games']];
-$('#ex').innerHTML=EX.map(r=>`<div class="cv ex">${I('dash')}<span>${r[0]}<small>${r[1]}</small></span></div>`).join('');
 
 </script>
 </body>
