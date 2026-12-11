@@ -271,8 +271,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter
 .hoops u:first-child{left:-34cqw}.hoops u:last-child{right:-34cqw}
 .slashes u{position:absolute;left:0;width:80%;height:.8cqw;min-height:3px;top:calc(18% + var(--i)*13%);background:linear-gradient(90deg,transparent,var(--ice),#fff)}
 .flash{inset:0;background:radial-gradient(closest-side,#fff,rgba(243,220,143,.6) 50%,transparent)}
-.ttl{font:800 clamp(30px,9cqw,120px)/1 var(--disp);letter-spacing:.05em;color:var(--gold);text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(243,220,143,.35);white-space:nowrap}
-.lt{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em}
+.ttl{font:800 clamp(30px,9cqw,120px)/1 var(--disp);letter-spacing:.05em;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.3);white-space:nowrap}
+.lt{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .1em;margin-bottom:-.1em}
 .lt i{display:inline-block;font-style:normal}.lt.sp{width:.28em}
 .sub{font:700 clamp(18px,3cqw,40px)/1 var(--disp);letter-spacing:.3em;text-transform:uppercase;color:#fff;padding-left:.3em}
 .rule{height:4px;width:34cqw;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform-origin:center}
@@ -292,7 +292,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;letter
 .op{inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 6cqw;gap:3cqw}
 .op-main{display:flex;flex-direction:column;gap:1.4cqw;min-width:0}
 .op-kick{display:flex;align-items:center;gap:12px;color:var(--gold);font:700 clamp(18px,2.6cqw,32px) var(--disp);text-transform:uppercase;letter-spacing:.2em}
-.op-word{font:800 clamp(34px,10cqw,130px)/1 var(--disp);letter-spacing:.03em;color:#fff;white-space:nowrap;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.op-word{font:800 clamp(34px,10cqw,130px)/1 var(--disp);letter-spacing:.03em;color:#fff;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.3)}
 .op-sub{font:700 clamp(20px,4cqw,52px)/1 var(--disp);color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
 .op-chips{display:flex;gap:10px;flex-wrap:wrap}
 .op-chips .chip{font-size:clamp(15px,2cqw,24px);padding:6px 16px}
